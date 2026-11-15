@@ -2,9 +2,14 @@
 
 namespace App\Modules\Triage\Controllers\Api;
 
+use App\Exceptions\AppointmentAlreadyCompletedException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Triage\DTO\ClinicalAttentionData;
+use App\Modules\Triage\DTO\ClinicalAttentionResponseData;
 use App\Modules\Triage\Models\Appointment;
+use App\Modules\Triage\Requests\StoreClinicalAttentionApiRequest;
+use App\Modules\Triage\Services\ClinicalAttentionService;
 use App\Services\ClinicalReportStorage;
 use App\Traits\ApiResponseTrait;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -27,6 +32,25 @@ class DoctorController extends Controller
             ->get();
 
         return $this->ok('Citas listadas', $appointments);
+    }
+
+    public function complete(StoreClinicalAttentionApiRequest $request, Appointment $appointment)
+    {
+        Gate::authorize('complete', $appointment);
+
+        try {
+            $appointment = app(ClinicalAttentionService::class)->complete(
+                $appointment,
+                ClinicalAttentionData::fromRequest($request),
+            );
+        } catch (AppointmentAlreadyCompletedException) {
+            return $this->conflict('Esta cita ya fue completada y no puede modificarse.');
+        }
+
+        return $this->ok(
+            'Consulta médica registrada con éxito',
+            ClinicalAttentionResponseData::fromModel($appointment),
+        );
     }
 
     public function pdf(Appointment $appointment, ClinicalReportStorage $storage)

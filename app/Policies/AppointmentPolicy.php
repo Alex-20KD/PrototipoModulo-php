@@ -31,6 +31,16 @@ class AppointmentPolicy
 
     public function downloadPdf(Staff $staff, Appointment $appointment): bool
     {
+        return $this->isAssignedDoctor($staff, $appointment);
+    }
+
+    public function complete(Staff $staff, Appointment $appointment): bool
+    {
+        return $this->isAssignedDoctor($staff, $appointment);
+    }
+
+    private function isAssignedDoctor(Staff $staff, Appointment $appointment): bool
+    {
         if ($staff->isDoctor()) {
             return ! empty($staff->doctor_id) && ! empty($appointment->doctor_id) && (int) $staff->doctor_id === (int) $appointment->doctor_id;
         }

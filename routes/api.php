@@ -43,6 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Como no existe, usamos los del web, o closures de ejemplo que la prueba validará (al menos por el middleware).
         // Pero Laravel intentará resolver el Controller. Mejor creamos un DoctorController en Api.
         Route::get('/doctor/appointments', [DoctorController::class, 'index']);
+        Route::post('/doctor/appointments/{appointment}/complete', [DoctorController::class, 'complete']);
         Route::get('/doctor/pdf/{appointment}', [DoctorController::class, 'pdf']);
         Route::get('/patients/{user_id}/history', [DoctorController::class, 'history']);
     });

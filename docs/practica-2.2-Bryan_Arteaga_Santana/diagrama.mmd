@@ -1,0 +1,9 @@
+flowchart LR
+    A["Cliente web / móvil<br/>JSON de la consulta"] -->|"POST /api/doctor/appointments/{id}/complete"| B["API Laravel<br/>Ruta + FormRequest"]
+    B -->|"DTO tipado"| C["ClinicalAttentionService<br/>Transacción"]
+    C -->|"INSERT / UPDATE"| D[("MySQL<br/>cita, diagnósticos, recetas")]
+    D --> E["Response DTO<br/>Serializa el contrato"]
+    E -->|"HTTP 200 / 422 / 409"| A
+
+    F["Contrato documentado<br/>DTOs de solicitud y respuesta"] -.-> B
+    F -.-> E
