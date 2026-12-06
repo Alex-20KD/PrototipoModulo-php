@@ -37,11 +37,11 @@ El job `deploy` requiere que `lint` y `tests` finalicen correctamente. Además, 
 
 ## Reproducir localmente
 
-Desde la raíz del repositorio y con PHP 8.4, Composer, Docker y una base MySQL de pruebas aislada disponibles:
+En un checkout desechable sin un `.env` preexistente, y con PHP 8.4, Composer, Docker y una base MySQL de pruebas aislada disponibles:
 
 ```sh
 composer install --prefer-dist --no-progress --no-interaction
-test -f .env || cp .env.example .env
+cp .env.example .env
 php artisan key:generate
 find app bootstrap config database public routes tests -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
 php -l artisan
