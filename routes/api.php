@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Auth\Controllers\Api\AuthController;
+use App\Modules\Solicitudes\Controllers\Api\SolicitudController;
 use App\Modules\Triage\Controllers\Api\DoctorController;
 use App\Modules\Triage\Controllers\Api\NursingController;
 use App\Modules\Triage\Controllers\Api\ReceptionController;
@@ -13,6 +14,9 @@ Route::get('/ping', function () {
         'data' => null,
     ]);
 });
+
+Route::post('/solicitudes', [SolicitudController::class, 'store']);
+Route::get('/solicitudes/seguimiento/{correlationId}', [SolicitudController::class, 'seguimiento']);
 
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
@@ -43,6 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Como no existe, usamos los del web, o closures de ejemplo que la prueba validará (al menos por el middleware).
         // Pero Laravel intentará resolver el Controller. Mejor creamos un DoctorController en Api.
         Route::get('/doctor/appointments', [DoctorController::class, 'index']);
+        Route::post('/doctor/appointments/{appointment}/complete', [DoctorController::class, 'complete']);
         Route::get('/doctor/pdf/{appointment}', [DoctorController::class, 'pdf']);
         Route::get('/patients/{user_id}/history', [DoctorController::class, 'history']);
     });
