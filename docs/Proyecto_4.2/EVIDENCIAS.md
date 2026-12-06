@@ -37,3 +37,7 @@ Los jobs `lint` y `tests` pasaron. `deploy` se omitió como se esperaba porque l
 ## Corrección
 
 El fallo controlado del commit `d282461e3032ffe7f829a02e94834ec0588441af` cambió temporalmente la aserción de la prueba unitaria de ejemplo de `assertTrue(true)` a `assertTrue(false)`. El commit correctivo `cd25231b17c84287472f7a6d7c320bd10ceea00c` restauró la aserción original. Por eso la prueba y la suite pasaron después; no cambió el comportamiento de la aplicación.
+
+## Estado del job `deploy`
+
+El job `deploy` todavía no se ha ejecutado. Ambas ejecuciones fueron de pull request, por lo que quedó omitido. Para demostrarlo en ejecución, el pull request debe fusionarse a `main`; entonces un evento `push` ejecutará `deploy` únicamente si `lint` y `tests` pasan. Sin ese push, el despliegue queda explícitamente sin ejecutar.
