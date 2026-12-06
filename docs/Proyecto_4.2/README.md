@@ -54,4 +54,4 @@ Ejecuta estos pasos en un entorno de prueba desechable y configura allí la cone
 
 ## Evidencias de ejecuciones
 
-Las URLs y extractos de la ejecución controladamente fallida y de la ejecución satisfactoria se registran en [EVIDENCIAS.md](EVIDENCIAS.md) una vez que ambas finalicen en el mismo pull request.
+Las URLs y extractos de la ejecución controladamente fallida y de la ejecución satisfactoria están en [EVIDENCIAS.md](EVIDENCIAS.md).
