@@ -37,4 +37,9 @@ class AppointmentPolicy
 
         return false;
     }
+
+    public function complete(Staff $staff, Appointment $appointment): bool
+    {
+        return $this->downloadPdf($staff, $appointment);
+    }
 }
