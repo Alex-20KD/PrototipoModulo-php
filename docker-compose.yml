@@ -15,7 +15,9 @@ x-app: &app
     retries: 6
     start_period: 30s
   networks:
-    - medtriaje
+    - backend_db
+    - backend_storage
+    - backend_messaging
 
 services:
   app:
@@ -35,6 +37,7 @@ services:
     ports:
       - "${APP2_PORT:-8081}:80"
 
+  # PC4 - Base de datos MySQL, puerto 3306 interno
   db:
     image: mysql:8.4
     environment:
@@ -54,18 +57,19 @@ services:
       start_period: 30s
     restart: unless-stopped
     networks:
-      - medtriaje
+      - backend_db
 
+  # PC5 - Servidor de archivos (SFTP), puerto 2222, según docs/arquitectura/red.md
   sftp:
     image: atmoz/sftp
-    profiles: ["sftp"]
     ports:
       - "${SFTP_PORT:-2222}:22"
     command: ${SFTP_USERNAME:-medtriaje}:${SFTP_PASSWORD:-secret}:1001:1001:upload
     volumes:
       - sftp_data:/home/${SFTP_USERNAME:-medtriaje}/upload
+    restart: unless-stopped
     networks:
-      - medtriaje
+      - backend_storage
 
 volumes:
   db_data:
@@ -73,5 +77,9 @@ volumes:
   sftp_data:
 
 networks:
-  medtriaje:
+  backend_db:
+    driver: bridge
+  backend_storage:
+    driver: bridge
+  backend_messaging:
     driver: bridge
