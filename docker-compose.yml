@@ -63,10 +63,12 @@ services:
       - backend_db
 
   # PC5 - Servidor de archivos (SFTP), puerto 2222, según docs/arquitectura/red.md
+  # El bind a 127.0.0.1 evita que otros contenedores o PCs lleguen por el host.
+  # El backend usa sftp:22 por la red interna backend_storage.
   sftp:
     image: atmoz/sftp
     ports:
-      - "${SFTP_PORT:-2222}:22"
+      - "${SFTP_BIND_ADDRESS:-127.0.0.1}:${SFTP_HOST_PORT:-2222}:22"
     command: ${SFTP_USERNAME:-medtriaje}:${SFTP_PASSWORD:-secret}:1001:1001:upload
     volumes:
       - sftp_data:/home/${SFTP_USERNAME:-medtriaje}/upload
