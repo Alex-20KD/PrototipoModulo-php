@@ -59,3 +59,5 @@ Route::middleware('auth:sanctum')->group(function () {
         });
     });
 });
+
+Route::post('/demo/ingestion', [\App\Modules\IntegrationDemo\Controllers\DemoIngestionController::class, 'ingest']);

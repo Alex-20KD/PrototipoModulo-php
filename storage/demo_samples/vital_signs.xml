@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<clinicalObservation>
+  <deviceReading id="MON-ICU-04">
+    <vitals>
+      <bp>120/80</bp>
+      <pulse>78</pulse>
+      <temp unit="celsius">36.5</temp>
+      <weight unit="kg">72.4</weight>
+      <height unit="cm">175.0</height>
+      <respRate>16</respRate>
+      <clinicalNote>Evaluacion de rutina preoperatoria</clinicalNote>
+      <observationDateTime>2026/10/25 15:00:00 -05:00</observationDateTime>
+    </vitals>
+  </deviceReading>
+</clinicalObservation>
+
