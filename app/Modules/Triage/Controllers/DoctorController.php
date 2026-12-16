@@ -8,6 +8,7 @@ use App\Modules\Triage\Models\Appointment;
 use App\Modules\Triage\Models\AppointmentDiagnosis;
 use App\Modules\Triage\Models\Cie10;
 use App\Modules\Triage\Models\Prescription;
+use App\Modules\Triage\Support\ClinicalSections;
 use App\Services\ClinicalReportStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -112,6 +113,12 @@ class DoctorController extends Controller
             'ant_chronic.*' => 'in:tiroides,vih,ets,psiquiatrica,cancer,cardiopatia,otra',
             'ant_chronic_other' => 'nullable|string|max:300',
             'ant_observations' => 'nullable|string',
+            'ant_family' => 'nullable|array',
+            'ant_family.*' => 'in:si,no',
+            'ant_family_other' => 'nullable|string|max:300',
+            'ros' => 'nullable|array',
+            'ros.*' => 'in:sin_patologia,alterado',
+            'ros_notes' => 'nullable|string|max:2000',
             // Prescriptions
             'prescriptions' => 'nullable|array',
             'prescriptions.*.generic_name' => 'required_with:prescriptions|string',
@@ -159,6 +166,10 @@ class DoctorController extends Controller
                 'ant_chronic' => $chronicList,
                 'ant_chronic_other' => in_array('otra', $chronicList) ? $validated['ant_chronic_other'] : null,
                 'ant_observations' => $validated['ant_observations'] ?? null,
+                'ant_family' => ClinicalSections::filterFamily($validated['ant_family'] ?? null) ?: null,
+                'ant_family_other' => $validated['ant_family_other'] ?? null,
+                'ros' => ClinicalSections::filterRos($validated['ros'] ?? null) ?: null,
+                'ros_notes' => $validated['ros_notes'] ?? null,
             ]);
 
             $locked->diagnoses()->delete();

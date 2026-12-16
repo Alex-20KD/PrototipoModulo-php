@@ -16,8 +16,7 @@
         .footer { text-align: center; font-size: 9px; margin-top: 15px; color: #555; border-top: 1px solid #999; padding-top: 6px; }
         .empty-row td { height: 50px; }
         .empty-row-sm td { height: 30px; }
-        .checkbox { display: inline-block; width: 10px; height: 10px; border: 1px solid #000; margin-right: 3px; vertical-align: middle; }
-        .checkbox.checked { background: #000; }
+        .checkbox { display: inline-block; width: 11px; height: 11px; border: 1px solid #000; margin-right: 3px; vertical-align: middle; text-align: center; font-size: 9px; font-weight: bold; line-height: 10px; }
         .signature-line { border-top: 1px solid #000; width: 200px; margin: 30px auto 5px; }
         .signature-label { text-align: center; font-size: 10px; color: #333; }
     </style>
@@ -27,6 +26,17 @@
         $user = $appointment->user;
         $doctor = $appointment->doctor;
         $vs = $appointment->vitalSigns;
+
+        $antFamily = is_array($appointment->ant_family) ? $appointment->ant_family : [];
+        $ros = is_array($appointment->ros) ? $appointment->ros : [];
+        $familyOther = trim((string) $appointment->ant_family_other);
+        $rosNotes = trim((string) $appointment->ros_notes);
+
+        $mark = static function (bool $checked): string {
+            return $checked
+                ? '<span class="checkbox">X</span>'
+                : '<span class="checkbox"></span>';
+        };
     @endphp
 
     {{-- HEADER --}}
@@ -76,19 +86,19 @@
             <td class="label" style="width:25%;">HTA</td>
             <td style="width:25%;">
                 @if($appointment->ant_hta)
-                    <span class="checkbox checked"></span> Sí — {{ $appointment->ant_hta_years ?? '?' }} año(s)<br>
+                    {!! $mark(true) !!} Sí — {{ $appointment->ant_hta_years ?? '?' }} año(s)<br>
                     Tratamiento: {{ $appointment->ant_hta_treatment ? 'Sí — '.($appointment->ant_hta_medication ?? 'N/E') : 'No' }}
                 @else
-                    <span class="checkbox checked"></span> Niega
+                    {!! $mark(true) !!} Niega
                 @endif
             </td>
             <td class="label" style="width:25%;">Diabetes</td>
             <td style="width:25%;">
                 @if($appointment->ant_dm)
-                    <span class="checkbox checked"></span> Sí — {{ $appointment->ant_dm_years ?? '?' }} año(s)<br>
+                    {!! $mark(true) !!} Sí — {{ $appointment->ant_dm_years ?? '?' }} año(s)<br>
                     Tratamiento: {{ $appointment->ant_dm_treatment ? 'Sí — '.($appointment->ant_dm_medication ?? 'N/E') : 'No' }}
                 @else
-                    <span class="checkbox checked"></span> Niega
+                    {!! $mark(true) !!} Niega
                 @endif
             </td>
         </tr>
@@ -96,12 +106,12 @@
             <td class="label">Enf. Crónicas</td>
             <td colspan="3">
                 @if(!empty($appointment->ant_chronic))
-                    {{ implode(', ', array_map('ucfirst', $appointment->ant_chronic)) }}
+                    {!! $mark(true) !!} {{ implode(', ', array_map('ucfirst', $appointment->ant_chronic)) }}
                     @if($appointment->ant_chronic_other)
                         — Otra: {{ $appointment->ant_chronic_other }}
                     @endif
                 @else
-                    Niega
+                    {!! $mark(true) !!} Niega
                 @endif
             </td>
         </tr>
@@ -116,46 +126,41 @@
         <tr>
             <td colspan="4" class="section-title">3. ANTECEDENTES FAMILIARES</td>
         </tr>
-        <tr>
-            <td class="label" style="width:25%;">Cardiopatías</td>
-            <td style="width:25%;">
-                <span class="checkbox"></span> Sí
-                <span class="checkbox"></span> No
-            </td>
-            <td class="label" style="width:25%;">Diabetes</td>
-            <td style="width:25%;">
-                <span class="checkbox"></span> Sí
-                <span class="checkbox"></span> No
-            </td>
-        </tr>
-        <tr>
-            <td class="label">HTA</td>
-            <td>
-                <span class="checkbox"></span> Sí
-                <span class="checkbox"></span> No
-            </td>
-            <td class="label">Cáncer</td>
-            <td>
-                <span class="checkbox"></span> Sí
-                <span class="checkbox"></span> No
-            </td>
-        </tr>
-        <tr>
-            <td class="label">Tuberculosis</td>
-            <td>
-                <span class="checkbox"></span> Sí
-                <span class="checkbox"></span> No
-            </td>
-            <td class="label">Enf. Mentales</td>
-            <td>
-                <span class="checkbox"></span> Sí
-                <span class="checkbox"></span> No
-            </td>
-        </tr>
-        <tr class="empty-row-sm">
-            <td class="label">Otros</td>
-            <td colspan="3"></td>
-        </tr>
+        @if(empty($antFamily) && $familyOther === '')
+            <tr>
+                <td colspan="4" class="value">No registrado en esta consulta</td>
+            </tr>
+        @else
+            @php
+                $familyRows = [
+                    ['cardiopatias', 'Cardiopatías', 'diabetes', 'Diabetes'],
+                    ['hta', 'HTA', 'cancer', 'Cáncer'],
+                    ['tuberculosis', 'Tuberculosis', 'mentales', 'Enf. Mentales'],
+                ];
+            @endphp
+            @foreach($familyRows as [$keyLeft, $labelLeft, $keyRight, $labelRight])
+                @php
+                    $left = $antFamily[$keyLeft] ?? null;
+                    $right = $antFamily[$keyRight] ?? null;
+                @endphp
+                <tr>
+                    <td class="label" style="width:25%;">{{ $labelLeft }}</td>
+                    <td style="width:25%;">
+                        {!! $mark($left === 'si') !!} Sí
+                        {!! $mark($left === 'no') !!} No
+                    </td>
+                    <td class="label" style="width:25%;">{{ $labelRight }}</td>
+                    <td style="width:25%;">
+                        {!! $mark($right === 'si') !!} Sí
+                        {!! $mark($right === 'no') !!} No
+                    </td>
+                </tr>
+            @endforeach
+            <tr class="empty-row-sm">
+                <td class="label">Otros</td>
+                <td colspan="3">{{ $familyOther }}</td>
+            </tr>
+        @endif
     </table>
 
     {{-- 4. ENFERMEDAD O PROBLEMA ACTUAL --}}
@@ -174,10 +179,10 @@
         </tr>
     </table>
 
-    {{-- 3. EXAMEN FÍSICO REGIONAL --}}
+    {{-- 5. EXAMEN FÍSICO REGIONAL --}}
     <table>
         <tr>
-            <td class="section-title">3. EXAMEN FÍSICO REGIONAL</td>
+            <td class="section-title">5. EXAMEN FÍSICO REGIONAL</td>
         </tr>
         <tr>
             <td class="value" style="min-height:50px; padding:8px;">
@@ -186,41 +191,60 @@
         </tr>
     </table>
 
-    {{-- 5. REVISIÓN ACTUAL DE ÓRGANOS Y SISTEMAS --}}
+    {{-- 6. REVISIÓN ACTUAL DE ÓRGANOS Y SISTEMAS --}}
     <table>
         <tr>
-            <td colspan="6" class="section-title">5. REVISIÓN ACTUAL DE ÓRGANOS Y SISTEMAS</td>
+            <td colspan="6" class="section-title">6. REVISIÓN ACTUAL DE ÓRGANOS Y SISTEMAS</td>
         </tr>
-        <tr>
-            <td class="label" style="width:16%;">Órganos de los Sentidos</td>
-            <td style="width:17%;"><span class="checkbox"></span> Sin patología</td>
-            <td class="label" style="width:16%;">Respiratorio</td>
-            <td style="width:17%;"><span class="checkbox"></span> Sin patología</td>
-            <td class="label" style="width:16%;">Cardiovascular</td>
-            <td style="width:18%;"><span class="checkbox"></span> Sin patología</td>
-        </tr>
-        <tr>
-            <td class="label">Digestivo</td>
-            <td><span class="checkbox"></span> Sin patología</td>
-            <td class="label">Genito Urinario</td>
-            <td><span class="checkbox"></span> Sin patología</td>
-            <td class="label">Músculo Esquelético</td>
-            <td><span class="checkbox"></span> Sin patología</td>
-        </tr>
-        <tr>
-            <td class="label">Endocrino</td>
-            <td><span class="checkbox"></span> Sin patología</td>
-            <td class="label">Hemo Linfático</td>
-            <td><span class="checkbox"></span> Sin patología</td>
-            <td class="label">Nervioso</td>
-            <td><span class="checkbox"></span> Sin patología</td>
-        </tr>
+        @if(empty($ros) && $rosNotes === '')
+            <tr>
+                <td colspan="6" class="value">No registrado en esta consulta</td>
+            </tr>
+        @else
+            @php
+                $rosRows = [
+                    ['sentidos', 'Órganos de los Sentidos', 'respiratorio', 'Respiratorio', 'cardiovascular', 'Cardiovascular'],
+                    ['digestivo', 'Digestivo', 'genitourinario', 'Genito Urinario', 'musculoesqueletico', 'Músculo Esquelético'],
+                    ['endocrino', 'Endocrino', 'hemolinfatico', 'Hemo Linfático', 'nervioso', 'Nervioso'],
+                ];
+            @endphp
+            @foreach($rosRows as [$keyA, $labelA, $keyB, $labelB, $keyC, $labelC])
+                @php
+                    $stateA = $ros[$keyA] ?? null;
+                    $stateB = $ros[$keyB] ?? null;
+                    $stateC = $ros[$keyC] ?? null;
+                @endphp
+                <tr>
+                    <td class="label" style="width:16%;">{{ $labelA }}</td>
+                    <td style="width:17%;">
+                        {!! $mark($stateA === 'sin_patologia') !!} Sin patología
+                        @if($stateA === 'alterado')<br><span style="font-weight:bold;">Con hallazgo</span>@endif
+                    </td>
+                    <td class="label" style="width:16%;">{{ $labelB }}</td>
+                    <td style="width:17%;">
+                        {!! $mark($stateB === 'sin_patologia') !!} Sin patología
+                        @if($stateB === 'alterado')<br><span style="font-weight:bold;">Con hallazgo</span>@endif
+                    </td>
+                    <td class="label" style="width:16%;">{{ $labelC }}</td>
+                    <td style="width:18%;">
+                        {!! $mark($stateC === 'sin_patologia') !!} Sin patología
+                        @if($stateC === 'alterado')<br><span style="font-weight:bold;">Con hallazgo</span>@endif
+                    </td>
+                </tr>
+            @endforeach
+            @if($rosNotes !== '')
+                <tr>
+                    <td class="label">Hallazgos</td>
+                    <td colspan="5">{{ $rosNotes }}</td>
+                </tr>
+            @endif
+        @endif
     </table>
 
-    {{-- 6. SIGNOS VITALES Y ANTROPOMETRIA --}}
+    {{-- 7. SIGNOS VITALES Y ANTROPOMETRIA --}}
     <table>
         <tr>
-            <td colspan="7" class="section-title">6. SIGNOS VITALES Y ANTROPOMETRÍA</td>
+            <td colspan="7" class="section-title">7. SIGNOS VITALES Y ANTROPOMETRÍA</td>
         </tr>
         <tr>
             <td class="label">FECHA DE MEDICIÓN</td>

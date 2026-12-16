@@ -2,6 +2,7 @@
 
 namespace App\Modules\Triage\DTO;
 
+use App\Modules\Triage\Support\ClinicalSections;
 use Illuminate\Http\Request;
 use JsonSerializable;
 
@@ -10,6 +11,8 @@ final readonly class ClinicalAttentionData implements JsonSerializable
     /**
      * @param  DiagnosisData[]  $diagnoses
      * @param  string[]  $antChronic
+     * @param  array<string, string>  $antFamily
+     * @param  array<string, string>  $ros
      * @param  PrescriptionData[]  $prescriptions
      */
     public function __construct(
@@ -27,6 +30,10 @@ final readonly class ClinicalAttentionData implements JsonSerializable
         public array $antChronic,
         public ?string $antChronicOther,
         public ?string $antObservations,
+        public array $antFamily,
+        public ?string $antFamilyOther,
+        public array $ros,
+        public ?string $rosNotes,
         public array $prescriptions,
     ) {}
 
@@ -62,6 +69,10 @@ final readonly class ClinicalAttentionData implements JsonSerializable
                 : [],
             antChronicOther: self::nullableString($data['ant_chronic_other'] ?? null),
             antObservations: self::nullableString($data['ant_observations'] ?? null),
+            antFamily: ClinicalSections::filterFamily($data['ant_family'] ?? null),
+            antFamilyOther: self::nullableString($data['ant_family_other'] ?? null),
+            ros: ClinicalSections::filterRos($data['ros'] ?? null),
+            rosNotes: self::nullableString($data['ros_notes'] ?? null),
             prescriptions: $prescriptions,
         );
     }
@@ -98,6 +109,10 @@ final readonly class ClinicalAttentionData implements JsonSerializable
             'ant_chronic' => $this->antChronic,
             'ant_chronic_other' => in_array('otra', $this->antChronic, true) ? $this->antChronicOther : null,
             'ant_observations' => $this->antObservations,
+            'ant_family' => $this->antFamily !== [] ? $this->antFamily : null,
+            'ant_family_other' => $this->antFamilyOther,
+            'ros' => $this->ros !== [] ? $this->ros : null,
+            'ros_notes' => $this->rosNotes,
         ];
     }
 
@@ -124,6 +139,10 @@ final readonly class ClinicalAttentionData implements JsonSerializable
             'ant_chronic' => $this->antChronic,
             'ant_chronic_other' => $this->antChronicOther,
             'ant_observations' => $this->antObservations,
+            'ant_family' => $this->antFamily,
+            'ant_family_other' => $this->antFamilyOther,
+            'ros' => $this->ros,
+            'ros_notes' => $this->rosNotes,
             'prescriptions' => array_map(
                 fn (PrescriptionData $prescription): array => $prescription->toArray(),
                 $this->prescriptions,

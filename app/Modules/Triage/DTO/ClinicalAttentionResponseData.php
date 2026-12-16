@@ -11,6 +11,8 @@ final readonly class ClinicalAttentionResponseData implements JsonSerializable
 {
     /**
      * @param  string[]  $antChronic
+     * @param  array<string, string>  $antFamily
+     * @param  array<string, string>  $ros
      * @param  DiagnosisResponseData[]  $diagnoses
      * @param  PrescriptionResponseData[]  $prescriptions
      */
@@ -38,6 +40,10 @@ final readonly class ClinicalAttentionResponseData implements JsonSerializable
         public array $antChronic,
         public ?string $antChronicOther,
         public ?string $antObservations,
+        public array $antFamily,
+        public ?string $antFamilyOther,
+        public array $ros,
+        public ?string $rosNotes,
         public ?VitalSignResponseData $vitalSigns,
         public array $diagnoses,
         public array $prescriptions,
@@ -73,6 +79,10 @@ final readonly class ClinicalAttentionResponseData implements JsonSerializable
             antChronic: is_array($appointment->ant_chronic) ? array_values($appointment->ant_chronic) : [],
             antChronicOther: $appointment->ant_chronic_other,
             antObservations: $appointment->ant_observations,
+            antFamily: is_array($appointment->ant_family) ? $appointment->ant_family : [],
+            antFamilyOther: $appointment->ant_family_other,
+            ros: is_array($appointment->ros) ? $appointment->ros : [],
+            rosNotes: $appointment->ros_notes,
             vitalSigns: $appointment->vitalSigns !== null
                 ? VitalSignResponseData::fromModel($appointment->vitalSigns)
                 : null,
@@ -118,6 +128,10 @@ final readonly class ClinicalAttentionResponseData implements JsonSerializable
             'ant_chronic' => $this->antChronic,
             'ant_chronic_other' => $this->antChronicOther,
             'ant_observations' => $this->antObservations,
+            'ant_family' => $this->antFamily,
+            'ant_family_other' => $this->antFamilyOther,
+            'ros' => $this->ros,
+            'ros_notes' => $this->rosNotes,
             'vital_signs' => $this->vitalSigns?->toArray(),
             'diagnoses' => array_map(
                 fn (DiagnosisResponseData $diagnosis): array => $diagnosis->toArray(),

@@ -41,12 +41,18 @@ class Appointment extends Model
         'ant_chronic',
         'ant_chronic_other',
         'ant_observations',
+        'ant_family',
+        'ant_family_other',
+        'ros',
+        'ros_notes',
         'report_path',
     ];
 
     protected $casts = [
         'appointment_date' => 'datetime',
         'ant_chronic' => 'array',
+        'ant_family' => 'array',
+        'ros' => 'array',
     ];
 
     // References host system's users table
