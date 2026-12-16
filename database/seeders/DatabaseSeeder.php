@@ -101,6 +101,21 @@ class DatabaseSeeder extends Seeder
             ['especialidad' => 'Medicina Interna'],
         );
 
+        Doctor::updateOrCreate(
+            ['nombres' => 'Dr. Andrés Villacís Mora'],
+            ['especialidad' => 'Cardiología'],
+        );
+
+        Doctor::updateOrCreate(
+            ['nombres' => 'Dra. Paula Cárdenas León'],
+            ['especialidad' => 'Pediatría'],
+        );
+
+        Doctor::updateOrCreate(
+            ['nombres' => 'Dr. Ricardo Peña Herrera'],
+            ['especialidad' => 'Traumatología'],
+        );
+
         VitalSign::updateOrCreate(
             [
                 'user_id' => $patient1->id,

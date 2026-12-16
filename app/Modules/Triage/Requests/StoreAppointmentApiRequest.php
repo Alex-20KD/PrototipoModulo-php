@@ -16,7 +16,7 @@ class StoreAppointmentApiRequest extends FormRequest
         return [
             'user_id' => ['required', 'integer', 'exists:users,id'],
             'doctor_id' => ['required', 'integer', 'exists:triage_doctors,id'],
-            'appointment_time' => ['required', 'string', 'in:09:00,09:30,10:00,10:30'],
+            'appointment_time' => ['required', 'string', 'in:08:00,08:30,09:00,09:30,10:00,10:30,11:00,11:30,12:00,12:30,13:00,13:30,14:00'],
         ];
     }
 

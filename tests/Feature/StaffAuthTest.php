@@ -116,13 +116,21 @@ class StaffAuthTest extends TestCase
     {
         $this->seed(StaffSeeder::class);
 
-        $this->assertDatabaseCount('staff', 3);
+        $this->assertDatabaseCount('staff', 11);
         $this->assertDatabaseHas('staff', [
             'email' => 'enfermera@medtriaje.test',
             'role' => 'nurse',
         ]);
         $this->assertDatabaseHas('staff', [
+            'email' => 'enfermera2@medtriaje.test',
+            'role' => 'nurse',
+        ]);
+        $this->assertDatabaseHas('staff', [
             'email' => 'recepcion@medtriaje.test',
+            'role' => 'reception',
+        ]);
+        $this->assertDatabaseHas('staff', [
+            'email' => 'recepcion2@medtriaje.test',
             'role' => 'reception',
         ]);
 
@@ -130,5 +138,10 @@ class StaffAuthTest extends TestCase
         $this->assertNotNull($doctorStaff);
         $this->assertEquals(StaffRole::Doctor, $doctorStaff->role);
         $this->assertNotNull($doctorStaff->doctor_id);
+
+        $extraDoctorStaff = Staff::where('email', 'medico3@medtriaje.test')->first();
+        $this->assertNotNull($extraDoctorStaff);
+        $this->assertEquals(StaffRole::Doctor, $extraDoctorStaff->role);
+        $this->assertNotNull($extraDoctorStaff->doctor_id);
     }
 }

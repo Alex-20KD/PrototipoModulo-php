@@ -39,7 +39,7 @@ class ReceptionController extends Controller
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
             'doctor_id' => 'required|exists:triage_doctors,id',
-            'appointment_time' => 'required|in:09:00,09:30,10:00,10:30',
+            'appointment_time' => 'required|in:08:00,08:30,09:00,09:30,10:00,10:30,11:00,11:30,12:00,12:30,13:00,13:30,14:00',
         ]);
 
         $appointmentDate = Carbon::today()->format('Y-m-d').' '.$validated['appointment_time'].':00';
