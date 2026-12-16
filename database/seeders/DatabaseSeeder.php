@@ -41,6 +41,56 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        User::updateOrCreate(
+            ['cedula' => '0923456781'],
+            [
+                'nombres' => 'Luis Fernando Castillo Vega',
+                'edad' => 41,
+                'sexo' => 'Masculino',
+                'contacto' => '0981122334',
+            ],
+        );
+
+        User::updateOrCreate(
+            ['cedula' => '1804567892'],
+            [
+                'nombres' => 'Sofía Elizabeth Morales Paredes',
+                'edad' => 31,
+                'sexo' => 'Femenino',
+                'contacto' => '0995566778',
+            ],
+        );
+
+        User::updateOrCreate(
+            ['cedula' => '1312345679'],
+            [
+                'nombres' => 'Carlos Andrés Jiménez Salazar',
+                'edad' => 52,
+                'sexo' => 'Masculino',
+                'contacto' => '0967788990',
+            ],
+        );
+
+        User::updateOrCreate(
+            ['cedula' => '1723456785'],
+            [
+                'nombres' => 'Valentina Nicole Herrera Suárez',
+                'edad' => 24,
+                'sexo' => 'Femenino',
+                'contacto' => '0956677889',
+            ],
+        );
+
+        User::updateOrCreate(
+            ['cedula' => '0704567893'],
+            [
+                'nombres' => 'Jorge Enrique Ramírez Ortiz',
+                'edad' => 60,
+                'sexo' => 'Masculino',
+                'contacto' => '0944455667',
+            ],
+        );
+
         Doctor::updateOrCreate(
             ['nombres' => 'Dr. Carlos Mendoza'],
             ['especialidad' => 'Medicina General'],
